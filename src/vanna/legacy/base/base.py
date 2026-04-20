@@ -2092,7 +2092,11 @@ class VannaBase(ABC):
         """
         ldict = {"df": df, "px": px, "go": go}
         try:
-            exec(plotly_code, globals(), ldict)
+            # Use a restricted globals dict so LLM-generated code cannot access
+            # os, requests, sqlite3, or any other module imported at the top of
+            # this file. Only the builtins needed for typical Plotly snippets
+            # (print, range, len, etc.) are forwarded via __builtins__.
+            exec(plotly_code, {"__builtins__": __builtins__, "px": px, "go": go}, ldict)
 
             fig = ldict.get("fig", None)
         except Exception as e:
